@@ -1,11 +1,12 @@
 // Point de départ de l'application : navigation, langue, thème, rappels.
-import { t, setLang, getLang, fmtTime } from './i18n.js';
+import { t, setLang, fmtTime } from './i18n.js';
 import { esc, ACTIVE } from './utils.js';
 import { icon, openSheet, closeAllSheets, buzz } from './ui.js';
-import { state, init, subscribe, loadDemo, updateParcel, localHasData, copyLocalToCloud, DEFAULT_SETTINGS } from './store.js';
+import { state, init, subscribe, updateParcel, localHasData, copyLocalToCloud, DEFAULT_SETTINGS } from './store.js';
 import * as storage from './storage.js';
 import { cloudEnabled, initFirebase, cloudStorageFor } from './firebase.js';
 import { mountLogin } from './views/login.js';
+import { startTour, shouldStartTour } from './tour.js';
 import { callParcel, whatsappParcel } from './parcel-actions.js';
 import { onInstallChange } from './install.js';
 import * as today from './views/today.js';
@@ -113,31 +114,23 @@ function checkReminders() {
     });
 }
 
-// ---------- Premier lancement : proposer les exemples ----------
-async function firstLaunchWelcome() {
-  const canCopy = storage.isCloud() && (await localHasData().catch(() => false));
+// ---------- Premier lancement ----------
+// S'il y a des colis gardés dans ce téléphone (avant les comptes), on propose
+// de les copier dans le compte. Sinon, nouveau compte vide : le guide pas à pas.
+async function firstLaunch() {
+  const canCopy = state.firstLaunch && storage.isCloud() && (await localHasData().catch(() => false));
+  if (!canCopy) { if (shouldStartTour()) startTour(); return; }
   const s = openSheet({
     className: 'sheet-small welcome',
     body: `
       <div class="welcome-logo">${icon('box')}</div>
       <h2>${t('welcome.title')}</h2>
-      <p class="muted">${t('welcome.text')}</p>
-      <div class="seg" id="w-lang"><button data-v="fr" class="${getLang() === 'fr' ? 'on' : ''}">Français</button><button data-v="ar" class="${getLang() === 'ar' ? 'on' : ''}">العربية</button></div>
-      ${canCopy ? `<button class="btn btn-primary btn-block" id="w-copy">${icon('download')}${t('welcome.copy')}</button>` : ''}
-      <button class="btn ${canCopy ? 'btn-soft' : 'btn-primary'} btn-block" id="w-demo">${icon('download')}${t('welcome.demo')}</button>
+      <p class="muted">${t('welcome.copyText')}</p>
+      <button class="btn btn-primary btn-block" id="w-copy">${icon('download')}${t('welcome.copy')}</button>
       <button class="btn btn-ghost btn-block" data-close>${t('welcome.empty')}</button>`,
+    onClose: () => setTimeout(() => { if (shouldStartTour()) startTour(); }, 300),
   });
-  s.el.querySelector('#w-lang').onclick = async (e) => {
-    const b = e.target.closest('[data-v]');
-    if (!b) return;
-    s.close();
-    const { saveSettings } = await import('./store.js');
-    await saveSettings({ lang: b.dataset.v });
-    setTimeout(firstLaunchWelcome, 250);
-  };
-  s.el.querySelector('#w-demo').onclick = async () => { s.close(); await loadDemo(); };
-  const copy = s.el.querySelector('#w-copy');
-  if (copy) copy.onclick = async () => { s.close(); await copyLocalToCloud(); };
+  s.el.querySelector('#w-copy').onclick = async () => { await copyLocalToCloud(); s.close(); };
 }
 
 // Langue avant la connexion : celle gardée dans le téléphone
@@ -192,7 +185,7 @@ async function start() {
   onInstallChange(() => current?.route.view.update?.());
 
   show();
-  if (state.firstLaunch) firstLaunchWelcome();
+  firstLaunch();
 
   checkReminders();
   setInterval(checkReminders, 15000);

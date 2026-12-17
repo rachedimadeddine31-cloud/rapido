@@ -2,14 +2,15 @@
 import { t } from '../i18n.js';
 import { esc } from '../utils.js';
 import { icon, confirmBox, toast } from '../ui.js';
-import { state, saveSettings, loadDemo, wipeAll, DEFAULT_SETTINGS } from '../store.js';
+import { state, saveSettings, wipeAll, DEFAULT_SETTINGS } from '../store.js';
+import { startTour } from '../tour.js';
 import { openCategoriesManager, catName } from '../expenses.js';
 import { canInstall, promptInstall, isStandalone, isIos } from '../install.js';
 import { isCloud } from '../storage.js';
 import { currentUser, signOut, userPhone } from '../firebase.js';
 
 let root;
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 
 export function mount(el) {
   root = el;
@@ -23,7 +24,7 @@ export function mount(el) {
       <p class="ok-line">${icon('check')}${t('auth.synced')}</p>
       <button class="btn btn-ghost btn-block" id="s-logout">${icon('lock')}${t('auth.logout')}</button>
     </section>` : ''}
-    <section class="set-sec">
+    <section class="set-sec" data-tour="lang">
       <h3>${icon('globe')}${t('settings.language')}</h3>
       <div class="seg" id="s-lang">
         <button data-v="fr">Français</button>
@@ -40,7 +41,7 @@ export function mount(el) {
       </div>
     </section>
 
-    <section class="set-sec">
+    <section class="set-sec" data-tour="wa">
       <h3>${icon('chat')}${t('settings.waTemplate')}</h3>
       <label class="field"><span>Français</span><textarea id="s-wa-fr" rows="3">${esc(s.waTemplateFr)}</textarea></label>
       <label class="field"><span lang="ar">العربية</span><textarea id="s-wa-ar" rows="3" dir="rtl" lang="ar">${esc(s.waTemplateAr)}</textarea></label>
@@ -48,7 +49,7 @@ export function mount(el) {
       <button class="link-btn" id="s-wa-reset">${t('settings.waReset')}</button>
     </section>
 
-    <section class="set-sec">
+    <section class="set-sec" data-tour="miss">
       <h3>${icon('phoneOff')}${t('settings.missed')}</h3>
       <div class="stepper">
         <button class="icon-btn big" id="s-miss-minus" aria-label="-">−</button>
@@ -65,6 +66,11 @@ export function mount(el) {
     </section>
 
     <section class="set-sec">
+      <h3>${icon('eye')}${t('settings.help')}</h3>
+      <button class="btn btn-primary btn-block" id="s-tour">${icon('eye')}${t('settings.tour')}</button>
+    </section>
+
+    <section class="set-sec">
       <h3>${icon('download')}${t('settings.install')}</h3>
       <div id="s-install"></div>
     </section>
@@ -72,7 +78,6 @@ export function mount(el) {
     <section class="set-sec">
       <h3>${icon('box')}${t('settings.data')}</h3>
       <p class="hint">${t(user ? 'settings.dataInfoCloud' : 'settings.dataInfo')}</p>
-      <button class="btn btn-soft btn-block" id="s-demo">${icon('download')}${t('settings.loadDemo')}</button>
       <button class="btn btn-danger btn-block" id="s-wipe">${icon('trash')}${t('settings.wipe')}</button>
     </section>
 
@@ -116,9 +121,7 @@ export function mount(el) {
     if (await confirmBox(t('auth.logoutConfirm'), { ok: t('auth.logout') })) { await signOut(); location.hash = ''; location.reload(); }
   };
 
-  root.querySelector('#s-demo').onclick = async () => {
-    if (await confirmBox(t('settings.loadDemoConfirm'), { ok: t('settings.loadDemo') })) { await loadDemo(); toast(t('settings.demoLoaded')); }
-  };
+  root.querySelector('#s-tour').onclick = () => startTour();
   root.querySelector('#s-wipe').onclick = async () => {
     if (!(await confirmBox(t('settings.wipeConfirm'), { ok: t('settings.wipe'), danger: true }))) return;
     if (!(await confirmBox(t('settings.wipeConfirm2'), { ok: t('settings.wipeYes'), danger: true }))) return;
