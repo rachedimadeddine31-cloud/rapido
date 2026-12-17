@@ -161,23 +161,62 @@ export async function startAddParcel() {
   if (how === 'photo') pickPhotoThenForm();
 }
 
-// Ouvre la caméra ou la galerie, puis le formulaire vide (maquette)
+// Photo du bordereau : on lit l'écriture, on remplit le formulaire, et la
+// photo n'est pas gardée.
 export function pickPhotoThenForm() {
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/*';
   input.onchange = () => {
     const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => openParcelForm(null, { photo: reader.result });
-    reader.readAsDataURL(file);
+    if (file) readBordereau(file);
   };
   input.click();
 }
 
+async function readBordereau(file) {
+  let cancelled = false;
+  const s = openSheet({
+    className: 'sheet-small ocr-wait',
+    body: `
+      <div class="ocr-ico">${icon('camera')}</div>
+      <h2>${t('ocr.reading')}</h2>
+      <div class="progress ocr-bar"><i style="width:3%"></i></div>
+      <p class="hint">${t('ocr.firstTime')}</p>
+      <button class="btn btn-ghost btn-block" data-close>${t('common.cancel')}</button>`,
+    onClose: () => { cancelled = true; },
+  });
+  const bar = s.el.querySelector('.ocr-bar i');
+  try {
+    const { readText } = await import('./ocr.js');
+    const { parseBordereau } = await import('./bordereau.js');
+    const text = await readText(file, (v) => { bar.style.width = Math.max(3, Math.round(v * 100)) + '%'; });
+    if (cancelled) return;
+    const found = parseBordereau(text, state.companies);
+    // fermer l'attente et ouvrir le formulaire dans la foulée (même entrée d'historique)
+    cancelled = true;
+    s.close();
+    openParcelForm(null, { prefill: found, ocrText: text });
+  } catch (err) {
+    if (cancelled) return;
+    cancelled = true;
+    s.close();
+    toast(t('ocr.fail'));
+    openParcelForm(null, { prefill: {}, ocrText: '' });
+  }
+}
+
+// Message en haut du formulaire après lecture d'une photo
+function ocrNotice(found, text) {
+  const n = Object.keys(found).length;
+  return `<div class="ocr-notice ${n ? '' : 'none'}">
+    <p>${icon(n ? 'check' : 'camera')}<span>${n ? t('ocr.found', { n }) : t('ocr.nothing')}</span></p>
+    ${text && text.trim() ? `<details><summary>${t('ocr.rawText')}</summary><pre>${esc(text.trim())}</pre></details>` : ''}
+  </div>`;
+}
+
 // ---------- Formulaire ajout / modification ----------
-export function openParcelForm(id, { photo } = {}) {
+export function openParcelForm(id, { prefill, ocrText } = {}) {
   const p = id ? parcelById(id) : null;
   const companies = state.companies;
   const lastWilaya = [...state.parcels].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))[0]?.wilaya || '';
@@ -192,7 +231,7 @@ export function openParcelForm(id, { photo } = {}) {
     className: 'sheet-tall',
     body: `
     <form id="pf" class="form" novalidate>
-      ${photo ? `<div class="photo-preview"><img src="${photo}" alt=""><p class="notice">${icon('camera')} ${t('add.autoSoon')}</p></div>` : ''}
+      ${prefill ? ocrNotice(prefill, ocrText) : ''}
       <div class="field">
         <span>${t('parcel.company')} *</span>
         <div class="company-pick">
@@ -241,6 +280,15 @@ export function openParcelForm(id, { photo } = {}) {
   };
   form.querySelectorAll('.cpick').forEach((b) => (b.onclick = () => { gainTouched = false; setCompany(b.dataset.cid); }));
   if (!p && companyId) setCompany(companyId);
+  if (prefill) {
+    if (prefill.companyId) { gainTouched = false; setCompany(prefill.companyId); }
+    ['clientName', 'phone', 'phone2', 'amount', 'wilaya', 'commune', 'address', 'tracking'].forEach((k) => {
+      if (prefill[k] === undefined || !form.elements[k]) return;
+      form.elements[k].value = prefill[k];
+      form.elements[k].closest('.field').classList.add('from-photo');
+    });
+    if (prefill.companyId) form.querySelector('.company-pick').closest('.field').classList.add('from-photo');
+  }
 
   form.onsubmit = async (e) => {
     e.preventDefault();

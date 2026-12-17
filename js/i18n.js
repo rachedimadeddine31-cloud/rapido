@@ -51,8 +51,8 @@ const dict = {
     'add.manual': 'Saisie à la main',
     'add.manualSub': 'Remplir un formulaire simple',
     'add.photo': 'Photo du bordereau',
-    'add.photoSub': 'Caméra ou galerie (aperçu)',
-    'add.autoSoon': 'Lecture automatique bientôt disponible. Remplis le formulaire à la main pour l’instant.',
+    'add.photoSub': 'Rapido lit le bordereau et remplit tout seul',
+    'add.autoSoon': 'Rapido lit l’écriture et remplit le colis. La photo n’est pas gardée.',
 
     'parcel.company': 'Société',
     'parcel.client': 'Nom du client',
@@ -301,6 +301,12 @@ const dict = {
     "tour.end": "<b>C’est prêt ! 🎉</b><br>Bon travail. Tu peux revoir ce guide quand tu veux : <b>Réglages ⚙ → Revoir le guide</b>.",
     "settings.help": "Aide",
     "settings.tour": "Revoir le guide",
+    "ocr.reading": "Lecture du bordereau…",
+    "ocr.firstTime": "La première fois, ça peut prendre jusqu’à une minute (le lecteur se télécharge). Ensuite c’est plus rapide.",
+    "ocr.fail": "Je n’ai pas pu lire la photo. Remplis le colis à la main.",
+    "ocr.found": "{n} infos lues sur la photo (en orange). Vérifie-les avant d’enregistrer. La photo n’est pas gardée.",
+    "ocr.nothing": "Je n’ai rien pu lire. Reprends la photo bien à plat, avec de la lumière, ou remplis à la main.",
+    "ocr.rawText": "Voir le texte lu",
   },
 
   ar: {
@@ -352,8 +358,8 @@ const dict = {
     'add.manual': 'إدخال يدوي',
     'add.manualSub': 'ملء استمارة بسيطة',
     'add.photo': 'صورة الوصل',
-    'add.photoSub': 'الكاميرا أو المعرض (معاينة)',
-    'add.autoSoon': 'القراءة التلقائية قريبا. املأ الاستمارة يدويا حاليا.',
+    'add.photoSub': 'رابيدو يقرأ الوصل ويملأ وحده',
+    'add.autoSoon': 'رابيدو يقرأ الكتابة ويملأ الطرد. الصورة لا تُحفظ.',
 
     'parcel.company': 'الشركة',
     'parcel.client': 'اسم الزبون',
@@ -602,6 +608,12 @@ const dict = {
     "tour.end": "<b>كل شيء جاهز! 🎉</b><br>بالتوفيق. يمكنك مراجعة هذا الدليل متى شئت: <b>الإعدادات ⚙ ← مراجعة الدليل</b>.",
     "settings.help": "مساعدة",
     "settings.tour": "مراجعة الدليل",
+    "ocr.reading": "قراءة الوصل…",
+    "ocr.firstTime": "في المرة الأولى قد يستغرق ذلك دقيقة (يتم تحميل القارئ). بعدها يصبح أسرع.",
+    "ocr.fail": "لم أتمكن من قراءة الصورة. املأ الطرد يدويا.",
+    "ocr.found": "تمت قراءة {n} معلومات من الصورة (باللون البرتقالي). تحقّق منها قبل الحفظ. الصورة لا تُحفظ.",
+    "ocr.nothing": "لم أستطع قراءة شيء. أعد التصوير والوصل مسطح وفي الضوء، أو املأ يدويا.",
+    "ocr.rawText": "عرض النص المقروء",
   },
 };
 

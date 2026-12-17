@@ -1,7 +1,7 @@
 // Service worker : permet d'ouvrir l'application sans internet.
 // IMPORTANT : à chaque mise à jour de l'application, augmenter VERSION
 // pour que les téléphones téléchargent la nouvelle version.
-const VERSION = 'rapido-v1.3.0';
+const VERSION = 'rapido-v1.4.0';
 const FILES = [
   './',
   './index.html',
@@ -19,6 +19,8 @@ const FILES = [
   './js/views/login.js',
   './js/store.js',
   './js/tour.js',
+  './js/ocr.js',
+  './js/bordereau.js',
   './js/seed.js',
   './js/install.js',
   './js/expenses.js',
@@ -58,9 +60,11 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     caches.open(VERSION).then(async (cache) => {
       const cached = await cache.match(req, { ignoreSearch: true });
-      const fresh = fetch(req)
+      const fresh = (cached && url.pathname.includes('/vendor/')) ? null : fetch(req)
         .then((res) => { if (res && res.ok) cache.put(req, res.clone()); return res; })
         .catch(() => null);
+      // gros fichiers du lecteur de photo : jamais retéléchargés une fois gardés
+      if (cached && url.pathname.includes('/vendor/')) return cached;
       if (cached) { e.waitUntil(fresh); return cached; }
       const res = await fresh;
       return res || (await cache.match('./index.html')) || Response.error();
