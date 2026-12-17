@@ -19,4 +19,11 @@
 //
 // Ce bloc n'est pas secret : il est fait pour être dans l'application.
 // La sécurité vient des règles Firestore (fichier firestore.rules).
-export const firebaseConfig = null;
+export const firebaseConfig = {
+  apiKey: "AIzaSyBU3hSpE2zRmcyh9L3bDpSkVoxr4g7KYUo",
+  authDomain: "rapido-dz-20747.firebaseapp.com",
+  projectId: "rapido-dz-20747",
+  storageBucket: "rapido-dz-20747.firebasestorage.app",
+  messagingSenderId: "284055258093",
+  appId: "1:284055258093:web:c425d951e5f46d1a771de4"
+};
