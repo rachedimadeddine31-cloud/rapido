@@ -496,6 +496,20 @@ input[type="tel"], input[type="number"] { direction: ltr; }
 .toast span { flex: 1; }
 .toast-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 900; text-transform: uppercase; font-size: 15px; }
 
+/* ---------- Connexion ---------- */
+.auth { display: flex; flex-direction: column; gap: 12px; max-width: 440px; margin: 10px auto 0; text-align: center; }
+.auth .logo-big { align-self: center; }
+.auth h2 { margin: 4px 0 0; font-size: 26px; }
+.auth p { margin: 0; }
+.auth .form { text-align: start; }
+.pass-input { display: flex; align-items: center; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); }
+.pass-input:focus-within { border-color: var(--primary); }
+.pass-input input { border: 0 !important; }
+.btn:disabled { opacity: .6; }
+.acc-name { margin: 0; font-size: 19px; font-weight: 800; }
+body[data-route="login"] .tabbar, body[data-route="login"] #gear { display: none; }
+body[data-route="login"] .view { padding-bottom: 40px; }
+
 /* ---------- Maquettes ---------- */
 .mock-banner { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 14px; border-radius: 12px; background: var(--pp-soft); color: var(--pp); font-weight: 800; font-size: 14px; }
 .mock-auth, .mock-expired, .mock-scan { display: flex; flex-direction: column; align-items: stretch; text-align: center; padding: 10px 6px; }

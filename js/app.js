@@ -2,7 +2,10 @@
 import { t, setLang, getLang, fmtTime } from './i18n.js';
 import { esc, ACTIVE } from './utils.js';
 import { icon, openSheet, closeAllSheets, buzz } from './ui.js';
-import { state, init, subscribe, loadDemo, updateParcel } from './store.js';
+import { state, init, subscribe, loadDemo, updateParcel, localHasData, copyLocalToCloud, DEFAULT_SETTINGS } from './store.js';
+import * as storage from './storage.js';
+import { cloudEnabled, initFirebase, cloudStorageFor } from './firebase.js';
+import { mountLogin } from './views/login.js';
 import { callParcel, whatsappParcel } from './parcel-actions.js';
 import { onInstallChange } from './install.js';
 import * as today from './views/today.js';
@@ -111,7 +114,8 @@ function checkReminders() {
 }
 
 // ---------- Premier lancement : proposer les exemples ----------
-function firstLaunchWelcome() {
+async function firstLaunchWelcome() {
+  const canCopy = storage.isCloud() && (await localHasData().catch(() => false));
   const s = openSheet({
     className: 'sheet-small welcome',
     body: `
@@ -119,7 +123,8 @@ function firstLaunchWelcome() {
       <h2>${t('welcome.title')}</h2>
       <p class="muted">${t('welcome.text')}</p>
       <div class="seg" id="w-lang"><button data-v="fr" class="${getLang() === 'fr' ? 'on' : ''}">Français</button><button data-v="ar" class="${getLang() === 'ar' ? 'on' : ''}">العربية</button></div>
-      <button class="btn btn-primary btn-block" id="w-demo">${icon('download')}${t('welcome.demo')}</button>
+      ${canCopy ? `<button class="btn btn-primary btn-block" id="w-copy">${icon('download')}${t('welcome.copy')}</button>` : ''}
+      <button class="btn ${canCopy ? 'btn-soft' : 'btn-primary'} btn-block" id="w-demo">${icon('download')}${t('welcome.demo')}</button>
       <button class="btn btn-ghost btn-block" data-close>${t('welcome.empty')}</button>`,
   });
   s.el.querySelector('#w-lang').onclick = async (e) => {
@@ -131,9 +136,44 @@ function firstLaunchWelcome() {
     setTimeout(firstLaunchWelcome, 250);
   };
   s.el.querySelector('#w-demo').onclick = async () => { s.close(); await loadDemo(); };
+  const copy = s.el.querySelector('#w-copy');
+  if (copy) copy.onclick = async () => { s.close(); await copyLocalToCloud(); };
+}
+
+// Langue avant la connexion : celle gardée dans le téléphone
+async function localLang() {
+  try { return (await storage.local.getSettings())?.lang || 'fr'; } catch { return 'fr'; }
+}
+
+async function showLogin() {
+  setLang(await localLang());
+  document.body.dataset.route = 'login';
+  $('#title').textContent = 'Rapido';
+  $('#gear').hidden = true;
+  $('#back').hidden = true;
+  $('#tabbar').innerHTML = '';
+  mountLogin($('#view'), {
+    onLang: async (lang) => {
+      const s = (await storage.local.getSettings()) || { ...DEFAULT_SETTINGS };
+      await storage.local.saveSettings({ ...s, lang });
+      showLogin();
+    },
+  });
 }
 
 async function start() {
+  if (cloudEnabled()) {
+    let user;
+    try {
+      user = await initFirebase();
+    } catch (err) {
+      setLang(await localLang());
+      $('#view').innerHTML = `<div class="empty">${icon('globe')}<p>${t('auth.loadFail')}</p><button class="btn btn-primary" onclick="location.reload()">${t('auth.retry')}</button></div>`;
+      return;
+    }
+    if (!user) { await showLogin(); registerSW(); return; }
+    storage.useBackend(cloudStorageFor(user.uid));
+  }
   try {
     await init();
   } catch (err) {
@@ -158,6 +198,10 @@ async function start() {
   setInterval(checkReminders, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkReminders(); current?.route.view.update?.(); } });
 
+  registerSW();
+}
+
+function registerSW() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

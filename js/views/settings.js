@@ -5,14 +5,24 @@ import { icon, confirmBox, toast } from '../ui.js';
 import { state, saveSettings, loadDemo, wipeAll, DEFAULT_SETTINGS } from '../store.js';
 import { openCategoriesManager, catName } from '../expenses.js';
 import { canInstall, promptInstall, isStandalone, isIos } from '../install.js';
+import { isCloud } from '../storage.js';
+import { currentUser, signOut, userPhone } from '../firebase.js';
 
 let root;
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 export function mount(el) {
   root = el;
   const s = state.settings;
+  const user = isCloud() ? currentUser() : null;
   root.innerHTML = `
+    ${user ? `<section class="set-sec">
+      <h3>${icon('users')}${t('auth.account')}</h3>
+      <p class="acc-name">${esc(user.displayName || '')}</p>
+      <p class="muted" dir="ltr">${esc(userPhone(user))}</p>
+      <p class="ok-line">${icon('check')}${t('auth.synced')}</p>
+      <button class="btn btn-ghost btn-block" id="s-logout">${icon('lock')}${t('auth.logout')}</button>
+    </section>` : ''}
     <section class="set-sec">
       <h3>${icon('globe')}${t('settings.language')}</h3>
       <div class="seg" id="s-lang">
@@ -61,7 +71,7 @@ export function mount(el) {
 
     <section class="set-sec">
       <h3>${icon('box')}${t('settings.data')}</h3>
-      <p class="hint">${t('settings.dataInfo')}</p>
+      <p class="hint">${t(user ? 'settings.dataInfoCloud' : 'settings.dataInfo')}</p>
       <button class="btn btn-soft btn-block" id="s-demo">${icon('download')}${t('settings.loadDemo')}</button>
       <button class="btn btn-danger btn-block" id="s-wipe">${icon('trash')}${t('settings.wipe')}</button>
     </section>
@@ -101,6 +111,10 @@ export function mount(el) {
   root.querySelector('#s-miss-plus').onclick = () => setMiss(1);
 
   root.querySelector('#s-cats-btn').onclick = openCategoriesManager;
+  const lo = root.querySelector('#s-logout');
+  if (lo) lo.onclick = async () => {
+    if (await confirmBox(t('auth.logoutConfirm'), { ok: t('auth.logout') })) { await signOut(); location.hash = ''; location.reload(); }
+  };
 
   root.querySelector('#s-demo').onclick = async () => {
     if (await confirmBox(t('settings.loadDemoConfirm'), { ok: t('settings.loadDemo') })) { await loadDemo(); toast(t('settings.demoLoaded')); }

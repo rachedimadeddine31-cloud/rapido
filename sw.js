@@ -1,7 +1,7 @@
 // Service worker : permet d'ouvrir l'application sans internet.
 // IMPORTANT : à chaque mise à jour de l'application, augmenter VERSION
 // pour que les téléphones téléchargent la nouvelle version.
-const VERSION = 'rapido-v1.0.0';
+const VERSION = 'rapido-v1.1.0';
 const FILES = [
   './',
   './index.html',
@@ -12,6 +12,11 @@ const FILES = [
   './js/utils.js',
   './js/ui.js',
   './js/storage.js',
+  './js/storage-local.js',
+  './js/storage-cloud.js',
+  './js/firebase.js',
+  './js/firebase-config.js',
+  './js/views/login.js',
   './js/store.js',
   './js/seed.js',
   './js/install.js',
@@ -45,7 +50,10 @@ self.addEventListener('activate', (e) => {
 // et une copie fraîche est téléchargée en arrière-plan pour la prochaine fois.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  // Fichiers de l'application + fichiers de Firebase (pour marcher hors ligne)
+  const firebaseLib = url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
+  if (req.method !== 'GET' || (url.origin !== location.origin && !firebaseLib)) return;
   e.respondWith(
     caches.open(VERSION).then(async (cache) => {
       const cached = await cache.match(req, { ignoreSearch: true });

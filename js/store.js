@@ -92,6 +92,22 @@ export async function loadDemo() {
   await reload();
 }
 
+// Copie les données gardées dans le téléphone vers le compte en ligne
+export async function localHasData() {
+  const [c, p] = await Promise.all([storage.local.getCompanies(), storage.local.getParcels()]);
+  return c.length + p.length > 0;
+}
+export async function copyLocalToCloud() {
+  const L = storage.local;
+  const [companies, parcels, expenses, categories] = await Promise.all([L.getCompanies(), L.getParcels(), L.getExpenses(), L.getCategories()]);
+  await storage.saveCompanies(companies);
+  await storage.saveParcels(parcels);
+  await storage.saveExpenses(expenses);
+  if (categories.length) await storage.saveCategories(categories);
+  state.firstLaunch = false;
+  await reload();
+}
+
 export async function wipeAll() {
   await storage.clearAll();
   await storage.saveCategories(defaultCategories());

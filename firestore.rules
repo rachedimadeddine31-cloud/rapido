@@ -1,0 +1,11 @@
+rules_version = '2';
+// Règles de sécurité Firestore pour Rapido.
+// Chaque livreur ne peut lire et écrire QUE ses propres données :
+// users/{son identifiant}/...
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

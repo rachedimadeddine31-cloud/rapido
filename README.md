@@ -25,3 +25,9 @@ publiés tels quels sur GitHub Pages. Rien à installer pour modifier ou déploy
 python3 -m http.server 8080
 ```
 puis ouvrir http://localhost:8080
+
+## Comptes et stockage en ligne (Firebase)
+- `js/firebase-config.js` : coller ici le bloc `firebaseConfig`. Tant qu'il vaut `null`, l'application marche sans compte (données dans le téléphone).
+- `js/storage-cloud.js` : même fonctions que `storage-local.js`, mais dans Firestore (`users/{uid}/...`).
+- `firestore.rules` : règles de sécurité à coller dans la console Firebase (Firestore > Règles).
+- Connexion : numéro de téléphone + mot de passe (le numéro est transformé en adresse `213XXXXXXXXX@rapido.app` pour Firebase).
