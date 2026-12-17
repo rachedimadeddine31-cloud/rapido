@@ -156,9 +156,14 @@ export async function startAddParcel() {
   const how = await chooseBox(t('today.addTitle'), [
     { label: t('add.manual'), sub: t('add.manualSub'), value: 'manual', icon: 'edit' },
     { label: t('add.photo'), sub: t('add.photoSub'), value: 'photo', icon: 'camera' },
+    { label: t('add.batch'), sub: t('add.batchSub'), value: 'batch', icon: 'image' },
   ]);
   if (how === 'manual') openParcelForm(null);
   if (how === 'photo') pickPhotoThenForm();
+  if (how === 'batch') {
+    const { openBatchScan } = await import('./batch-scan.js');
+    openBatchScan({ openParcelForm });
+  }
 }
 
 // Photo du bordereau : on lit l'écriture, on remplit le formulaire, et la
@@ -216,7 +221,7 @@ function ocrNotice(found, text) {
 }
 
 // ---------- Formulaire ajout / modification ----------
-export function openParcelForm(id, { prefill, ocrText } = {}) {
+export function openParcelForm(id, { prefill, ocrText, onSaved } = {}) {
   const p = id ? parcelById(id) : null;
   const companies = state.companies;
   const lastWilaya = [...state.parcels].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))[0]?.wilaya || '';
@@ -319,9 +324,10 @@ export function openParcelForm(id, { prefill, ocrText } = {}) {
       finishedAt: isFinished ? (wasFinished ? p.finishedAt : new Date().toISOString()) : null,
     };
     if (status === 'postponed' && (!p || p.status !== 'postponed')) { data.postponedAt = new Date().toISOString(); data.postponedTo = data.date; }
-    await saveParcel(data);
+    const saved = await saveParcel(data);
     s.close();
     toast(t('parcel.saved'));
+    if (onSaved) onSaved(saved);
   };
 
   const del = form.querySelector('#pf-del');
