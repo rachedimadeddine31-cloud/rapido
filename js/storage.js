@@ -32,7 +32,28 @@ function openDb() {
   return dbPromise;
 }
 
+// Secours : si le navigateur refuse IndexedDB (navigation privée, aperçu
+// intégré…), les données sont gardées en mémoire le temps de la visite.
+const memory = Object.fromEntries(STORES.map((s) => [s, new Map()]));
+const memStore = (name) => {
+  const m = memory[name];
+  const req = (result) => ({ result });
+  return {
+    getAll: () => req([...m.values()].map((v) => structuredClone(v))),
+    get: (id) => req(m.has(id) ? structuredClone(m.get(id)) : undefined),
+    put: (o) => { m.set(o.id, structuredClone(o)); return req(o.id); },
+    delete: (id) => { m.delete(id); return req(undefined); },
+    clear: () => { m.clear(); return req(undefined); },
+  };
+};
+let useMemory = (() => { try { return typeof indexedDB === 'undefined' || !indexedDB; } catch { return true; } })();
+export const isPersistent = () => !useMemory;
+
 async function run(store, mode, fn) {
+  if (!useMemory) {
+    try { await openDb(); } catch { useMemory = true; }
+  }
+  if (useMemory) return fn(memStore(store))?.result;
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(store, mode);

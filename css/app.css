@@ -121,8 +121,8 @@ a { color: var(--primary-strong); }
 .tabbar a .ico { width: 26px; height: 26px; }
 .tabbar a.on { color: var(--primary); }
 .tabbar a.on .ico { background: var(--primary-soft); border-radius: 12px; width: 52px; padding: 2px 13px; height: 30px; }
-body[data-route^="mock-"] .tabbar, body[data-route="settings"] .tabbar { display: none; }
-body[data-route^="mock-"] .view, body[data-route="settings"] .view { padding-bottom: calc(40px + var(--safe-b)); }
+body[data-route^="mock-"] .tabbar, body[data-route="reglages"] .tabbar { display: none; }
+body[data-route^="mock-"] .view, body[data-route="reglages"] .view { padding-bottom: calc(40px + var(--safe-b)); }
 
 /* ---------- Boutons ---------- */
 .btn {

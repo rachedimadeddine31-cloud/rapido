@@ -3,7 +3,7 @@
   "short_name": "Rapido",
   "description": "Gérer ses colis, appeler les clients et calculer son bénéfice.",
   "lang": "fr",
-  "start_url": "./index.html#/today",
+  "start_url": "./index.html#today",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

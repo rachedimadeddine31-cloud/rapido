@@ -70,10 +70,10 @@ export function mount(el) {
       <h3>${icon('eye')}${t('settings.mockups')}</h3>
       <p class="hint">${t('settings.mockupsInfo')}</p>
       <div class="link-list">
-        <a href="#/mock-login" class="link-card">${icon('sms')}<span>${t('mock.login')}</span>${icon('chevR', 'flip-rtl')}</a>
-        <a href="#/mock-scan" class="link-card">${icon('camera')}<span>${t('mock.scan')}</span>${icon('chevR', 'flip-rtl')}</a>
-        <a href="#/mock-admin" class="link-card">${icon('shield')}<span>${t('mock.admin')}</span>${icon('chevR', 'flip-rtl')}</a>
-        <a href="#/mock-expired" class="link-card">${icon('lock')}<span>${t('mock.expired')}</span>${icon('chevR', 'flip-rtl')}</a>
+        <a href="#mock-login" class="link-card">${icon('sms')}<span>${t('mock.login')}</span>${icon('chevR', 'flip-rtl')}</a>
+        <a href="#mock-scan" class="link-card">${icon('camera')}<span>${t('mock.scan')}</span>${icon('chevR', 'flip-rtl')}</a>
+        <a href="#mock-admin" class="link-card">${icon('shield')}<span>${t('mock.admin')}</span>${icon('chevR', 'flip-rtl')}</a>
+        <a href="#mock-expired" class="link-card">${icon('lock')}<span>${t('mock.expired')}</span>${icon('chevR', 'flip-rtl')}</a>
       </div>
     </section>
 

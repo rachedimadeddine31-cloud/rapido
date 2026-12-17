@@ -17,11 +17,11 @@ const ROUTES = {
   companies: { view: companies, title: 'nav.companies', tab: true },
   report: { view: report, title: 'nav.report', tab: true },
   history: { view: history, title: 'nav.history', tab: true },
-  settings: { view: settings, title: 'nav.settings', back: 'today' },
-  'mock-login': { view: mock.login, title: 'mock.login', back: 'settings' },
-  'mock-scan': { view: mock.scan, title: 'mock.scan', back: 'settings' },
-  'mock-admin': { view: mock.admin, title: 'mock.admin', back: 'settings' },
-  'mock-expired': { view: mock.expired, title: 'mock.expired', back: 'settings' },
+  reglages: { view: settings, title: 'nav.settings', back: 'today' },
+  'mock-login': { view: mock.login, title: 'mock.login', back: 'reglages' },
+  'mock-scan': { view: mock.scan, title: 'mock.scan', back: 'reglages' },
+  'mock-admin': { view: mock.admin, title: 'mock.admin', back: 'reglages' },
+  'mock-expired': { view: mock.expired, title: 'mock.expired', back: 'reglages' },
 };
 
 let current = null;
@@ -49,7 +49,7 @@ function renderShell() {
   $('#back').setAttribute('aria-label', t('common.back'));
   $('#tabbar').innerHTML = [
     ['today', 'box'], ['companies', 'building'], ['report', 'chart'], ['history', 'history'],
-  ].map(([r, ic]) => `<a href="#/${r}" data-r="${r}">${icon(ic)}<span>${t('nav.' + r)}</span></a>`).join('');
+  ].map(([r, ic]) => `<a href="#${r}" data-r="${r}">${icon(ic)}<span>${t('nav.' + r)}</span></a>`).join('');
 }
 
 function show() {
@@ -60,7 +60,7 @@ function show() {
   current = { name, route };
   $('#title').textContent = t(route.title);
   $('#back').hidden = !route.back;
-  $('#gear').hidden = name === 'settings';
+  $('#gear').hidden = name === 'reglages';
   $('#brand').hidden = !!route.back;
   document.body.dataset.route = name;
   $('#tabbar').querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.r === name));
@@ -145,7 +145,7 @@ async function start() {
   applyTheme();
   renderShell();
 
-  $('#back').onclick = () => { location.hash = '#/' + (current.route.back === 'today' ? lastTab : current.route.back); };
+  $('#back').onclick = () => { location.hash = '#' + (current.route.back === 'today' ? lastTab : current.route.back); };
   window.addEventListener('hashchange', show);
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
   subscribe(onStoreChange);

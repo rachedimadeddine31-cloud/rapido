@@ -5,6 +5,17 @@ import { esc, dayKey, addDays, waNumber, telHref, prettyPhone, ACTIVE } from './
 import { icon, toast, openSheet, confirmBox, chooseBox } from './ui.js';
 import { state, saveParcel, updateParcel, deleteParcel, parcelById, companyById } from './store.js';
 
+// Ouvre un lien externe (appel, WhatsApp) avec un vrai lien <a>,
+// la méthode la plus fiable sur Android, iPhone et dans les aperçus.
+function openLink(href) {
+  const a = document.createElement('a');
+  a.href = href;
+  if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 // ---------- Choisir le numéro (si 2 numéros) ----------
 async function pickPhone(p, iconName) {
   const nums = [p.phone, p.phone2].filter(Boolean);
@@ -17,7 +28,7 @@ async function pickPhone(p, iconName) {
 export async function callParcel(id) {
   const p = parcelById(id);
   const num = await pickPhone(p, 'phone');
-  if (num) window.location.href = telHref(num);
+  if (num) openLink(telHref(num));
 }
 
 export function whatsappMessage(p) {
@@ -35,7 +46,7 @@ export async function whatsappParcel(id) {
   const num = await pickPhone(p, 'chat');
   if (!num) return;
   const url = `https://wa.me/${waNumber(num)}?text=${encodeURIComponent(whatsappMessage(p))}`;
-  window.open(url, '_blank', 'noopener');
+  openLink(url);
 }
 
 // ---------- Livré / Retour en 1 clic, avec "Annuler" ----------
@@ -139,7 +150,7 @@ export function reminderParcel(id) {
 export async function startAddParcel() {
   if (!state.companies.length) {
     const go = await confirmBox(t('parcel.needCompany'), { ok: t('nav.companies') });
-    if (go) setTimeout(() => { location.hash = '#/companies'; }, 300);
+    if (go) setTimeout(() => { location.hash = '#companies'; }, 300);
     return;
   }
   const how = await chooseBox(t('today.addTitle'), [
