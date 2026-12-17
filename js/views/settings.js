@@ -9,7 +9,7 @@ import { isCloud } from '../storage.js';
 import { currentUser, signOut, userPhone } from '../firebase.js';
 
 let root;
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 export function mount(el) {
   root = el;

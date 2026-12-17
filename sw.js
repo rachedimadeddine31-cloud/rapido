@@ -1,7 +1,7 @@
 // Service worker : permet d'ouvrir l'application sans internet.
 // IMPORTANT : à chaque mise à jour de l'application, augmenter VERSION
 // pour que les téléphones téléchargent la nouvelle version.
-const VERSION = 'rapido-v1.1.0';
+const VERSION = 'rapido-v1.2.0';
 const FILES = [
   './',
   './index.html',
